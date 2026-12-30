@@ -1,6 +1,7 @@
 from flask import Flask, request, render_template
 from flask_cors import CORS
 
+import os
 import smtplib
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
@@ -11,7 +12,7 @@ CORS(app)
 
 # Gmail SMTP 서버 설정
 SENDER_EMAIL = "faxul200@gmail.com"
-SENDER_PASSWORD = 'arlw dfrd fztb ojae'  # Gmail 앱 비밀번호 또는 2단계 인증 시 생성한 비밀번호 사용
+SENDER_PASSWORD = os.environ.get("GMAIL_APP_PASSWORD", "")  # Gmail 앱 비밀번호는 환경변수 GMAIL_APP_PASSWORD로 설정
 
 # 텍스트가 한글인지 확인하는 함수
 def is_korean(text):
@@ -19,6 +20,9 @@ def is_korean(text):
 
 # 이메일 전송 함수
 def send_email(subject, recipient_email, message):
+    if not SENDER_PASSWORD:
+        print("Failed to send email: GMAIL_APP_PASSWORD environment variable is not set.")
+        return False
     msg = MIMEMultipart()
     msg['From'] = SENDER_EMAIL
     msg['To'] = recipient_email
